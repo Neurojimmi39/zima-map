@@ -18,10 +18,10 @@
     <link rel="dns-prefetch" href="https://c.tile.openstreetmap.fr">
     <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
     <link rel="dns-prefetch" href="https://server.arcgisonline.com">
-    <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
-    <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css" />
-    <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.Default.css" />
-    <link rel="stylesheet" href="vendor/fonts/montserrat.css" />
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=3" />
+    <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css?v=3" />
+    <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.Default.css?v=3" />
+    <link rel="stylesheet" href="vendor/fonts/montserrat.css?v=3" />
     <style>
         :root {
             --banner-h: 0px;
@@ -457,9 +457,9 @@
 
     <div class="ad-banner" id="adBanner"></div>
 
-    <script src="vendor/leaflet/leaflet.js"></script>
-    <script src="vendor/markercluster/leaflet.markercluster.js"></script>
-    <script src="data.js"></script>
+    <script src="vendor/leaflet/leaflet.js?v=3"></script>
+    <script src="vendor/markercluster/leaflet.markercluster.js?v=3"></script>
+    <script src="data.js?v=3"></script>
     <script>
         const DATA = window.SITE_DATA || { events: [], categories: [], advertising: [] };
         const events = DATA.events;
@@ -587,27 +587,34 @@
             tooltipAnchor: [0, -26]
         });
 
-        // Кластеризация: при отдалении близкие маркеры собираются в кружок с числом
-        const clusters = (typeof L.markerClusterGroup === 'function')
-            ? L.markerClusterGroup({
-                maxClusterRadius: 60,
-                disableClusteringAtZoom: 14,
-                spiderfyOnMaxZoom: true,
-                showCoverageOnHover: false,
-                iconCreateFunction: function (cluster) {
-                    const count = cluster.getChildCount();
-                    const size = count < 10 ? 38 : count < 30 ? 44 : 50;
-                    return L.divIcon({
-                        html: '<div style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;' +
-                              'background:rgba(59,130,246,0.92);color:#fff;display:flex;align-items:center;' +
-                              'justify-content:center;font-weight:700;font-size:' + (count < 10 ? 15 : 14) + 'px;' +
-                              'border:3px solid #fff;box-shadow:0 3px 12px rgba(30,64,175,0.45);">' + count + '</div>',
-                        className: 'winter-cluster',
-                        iconSize: L.point(size, size)
-                    });
-                }
-            })
-            : L.layerGroup();
+        // Кластеризация: при отдалении близкие маркеры собираются в кружок с числом.
+        // Если плагин не загрузился или упал — показываем маркеры обычной группой.
+        let clusters;
+        try {
+            clusters = (typeof L.markerClusterGroup === 'function')
+                ? L.markerClusterGroup({
+                    maxClusterRadius: 60,
+                    disableClusteringAtZoom: 14,
+                    spiderfyOnMaxZoom: true,
+                    showCoverageOnHover: false,
+                    iconCreateFunction: function (clusterGroup) {
+                        const count = clusterGroup.getChildCount();
+                        const size = count < 10 ? 38 : count < 30 ? 44 : 50;
+                        return L.divIcon({
+                            html: '<div style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;' +
+                                  'background:rgba(59,130,246,0.92);color:#fff;display:flex;align-items:center;' +
+                                  'justify-content:center;font-weight:700;font-size:' + (count < 10 ? 15 : 14) + 'px;' +
+                                  'border:3px solid #fff;box-shadow:0 3px 12px rgba(30,64,175,0.45);">' + count + '</div>',
+                            className: 'winter-cluster',
+                            iconSize: L.point(size, size)
+                        });
+                    }
+                })
+                : L.layerGroup();
+        } catch (e) {
+            console.warn('Кластеризация недоступна, показываю маркеры без неё');
+            clusters = L.layerGroup();
+        }
         clusters.addTo(map);
 
         /* ---------- фильтры ---------- */
