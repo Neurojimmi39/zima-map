@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#3b82f6">
+    <title>Зимние мероприятия в Калининграде — карта</title>
+    <meta name="description" content="Интерактивная карта зимних мероприятий Калининграда: ярмарки, катки, экскурсии, места для детей. Найдите событие рядом с вами.">
+    <meta property="og:title" content="Зимние мероприятия в Калининграде">
+    <meta property="og:description" content="Находите интересные события, открывайте новые места и создавайте свою зимнюю историю.">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="logo_small.png" type="image/png">
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css" />
+    <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.Default.css" />
+    <link rel="stylesheet" href="vendor/fonts/montserrat.css" />
+    <style>
+        :root {
+            --banner-h: 0px;
+            --blue: #3b82f6;
+            --ink: #1e293b;
+            --muted: #475569;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+
+        body {
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: #e8eef6;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        #map { position: fixed; inset: 0; width: 100%; height: 100%; }
+        .leaflet-container { font-family: inherit; }
+
+        /* Зум не должен прятаться за рекламной строкой */
+        .leaflet-bottom { bottom: calc(var(--banner-h) + 10px); }
+
+        /* ---------- Верхняя панель ---------- */
+        .topbar {
+            position: fixed;
+            top: calc(8px + env(safe-area-inset-top));
+            left: 8px;
+            right: 8px;
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+            justify-content: space-between;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .title-card {
+            pointer-events: auto;
+            background: rgba(255, 255, 255, 0.95);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            border-radius: 12px;
+            padding: 10px 13px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.13);
+            max-width: calc(100% - 58px);
+        }
+
+        .topbar h1 {
+            margin: 0;
+            font-size: 14.5px;
+            line-height: 1.3;
+            font-weight: 650;
+            color: var(--ink);
+        }
+
+        .topbar p {
+            margin: 4px 0 0 0;
+            font-size: 11.5px;
+            line-height: 1.35;
+            color: var(--muted);
+        }
+
+        .site-logo {
+            pointer-events: auto;
+            flex: 0 0 auto;
+            width: 42px;
+            height: 42px;
+            padding: 3px;
+            border-radius: 50%;
+            background: #fff;
+            object-fit: contain;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.16);
+            cursor: pointer;
+        }
+
+        /* ---------- Кнопка фильтров ---------- */
+        .fab {
+            position: fixed;
+            right: 14px;
+            bottom: calc(var(--banner-h) + 16px + env(safe-area-inset-bottom));
+            width: 56px;
+            height: 56px;
+            border: none;
+            border-radius: 50%;
+            background: var(--blue);
+            color: #fff;
+            box-shadow: 0 6px 22px rgba(59, 130, 246, 0.5);
+            display: grid;
+            place-items: center;
+            z-index: 1200;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+        .fab:active { transform: scale(0.94); }
+        .fab.has-filter { background: #1d4ed8; }
+        .fab svg { width: 26px; height: 26px; display: block; }
+        .fab-badge {
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 5px;
+            border-radius: 10px;
+            background: #ef4444;
+            color: #fff;
+            font-size: 11.5px;
+            font-weight: 700;
+            line-height: 20px;
+            text-align: center;
+            display: none;
+        }
+        .fab-badge.show { display: block; }
+
+        /* ---------- Панель поиска (нижний лист на телефоне) ---------- */
+        .sheet-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+            z-index: 1300;
+        }
+        .sheet-backdrop.open { opacity: 1; visibility: visible; }
+
+        .filter-sheet {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1400;
+            background: #fff;
+            border-radius: 18px 18px 0 0;
+            padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
+            box-shadow: 0 -10px 34px rgba(15, 23, 42, 0.22);
+            transform: translateY(110%);
+            transition: transform 0.26s cubic-bezier(0.22, 0.8, 0.3, 1);
+            max-height: 88dvh;
+            overflow-y: auto;
+        }
+        .filter-sheet.open { transform: translateY(0); }
+
+        .sheet-handle {
+            width: 42px;
+            height: 4px;
+            border-radius: 2px;
+            background: #cbd5e1;
+            margin: 0 auto 14px;
+        }
+
+        .sheet-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 6px;
+        }
+
+        .search-box input,
+        .filter-box select {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1.5px solid #e2e8f0;
+            background: #f8fafc;
+            font-size: 16px; /* 16px — чтобы iOS не зумил при фокусе */
+            color: var(--ink);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .search-box input:focus,
+        .filter-box select:focus {
+            border-color: var(--blue);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+        }
+        .search-box { margin-bottom: 14px; }
+        .filter-box { margin-bottom: 14px; }
+
+        .event-count {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .sheet-apply {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: var(--blue);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .sheet-apply:active { background: #2563eb; }
+
+        /* ---------- Карточка события ---------- */
+        .event-panel-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 1500;
+        }
+        .event-panel-overlay.active { display: flex; }
+
+        .event-panel {
+            position: relative;
+            background: #fff;
+            width: 100%;
+            max-height: 88dvh;
+            overflow-y: auto;
+            border-radius: 18px 18px 0 0;
+            padding: 24px 18px calc(24px + env(safe-area-inset-bottom));
+            box-shadow: 0 -10px 34px rgba(15, 23, 42, 0.25);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            border: none;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .close-btn:active { background: #e2e8f0; }
+
+        .event-content h2 { margin: 0 0 12px 0; padding-right: 40px; font-size: 20px; line-height: 1.3; color: var(--ink); }
+        .event-category {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 16px;
+        }
+        .event-meta { display: flex; flex-direction: column; gap: 9px; }
+        .event-meta p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+        .event-meta strong { color: #334155; }
+        .event-description { margin-top: 16px; font-size: 15px; line-height: 1.6; color: #334155; }
+        .event-actions { margin-top: 20px; }
+        .btn-route {
+            display: inline-block;
+            padding: 13px 18px;
+            border-radius: 10px;
+            background: var(--blue);
+            color: #fff;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .btn-route:active { background: #2563eb; }
+
+        /* ---------- Рекламная строка ---------- */
+        .ad-banner {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1250;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding: 9px 14px calc(5px + env(safe-area-inset-bottom));
+            background: linear-gradient(90deg, #8b5cf6, #3b82f6);
+            color: #fff;
+            font-size: 12px;
+            line-height: 1.35;
+            text-align: center;
+        }
+        .ad-banner.active { display: flex; }
+
+        .ad-main {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 2px 8px;
+        }
+        .ad-banner a {
+            color: #fff;
+            font-weight: 700;
+            text-decoration: underline;
+            white-space: nowrap;
+        }
+        .map-credit {
+            display: block;
+            width: 100%;
+            text-align: center;
+            font-size: 9px;
+            font-weight: 400;
+            opacity: 0.55;
+            white-space: nowrap;
+            margin-top: 3px;
+        }
+
+        /* ---------- Планшет / десктоп ---------- */
+        @media (min-width: 900px) {
+            .topbar { top: 18px; left: 18px; right: 18px; }
+            .title-card {
+                padding: 16px 20px;
+                max-width: 470px;
+                border-radius: 14px;
+            }
+            .topbar h1 { font-size: 20px; }
+            .topbar p { font-size: 14px; margin-top: 6px; line-height: 1.5; }
+            .site-logo { width: 56px; height: 56px; }
+
+            .fab, .sheet-backdrop, .sheet-handle, .sheet-apply, .sheet-label { display: none !important; }
+
+            .filter-sheet {
+                left: auto;
+                right: 18px;
+                bottom: auto;
+                top: 92px;
+                width: 280px;
+                transform: none;
+                border-radius: 12px;
+                padding: 14px;
+                max-height: none;
+                box-shadow: 0 4px 22px rgba(0, 0, 0, 0.15);
+            }
+            .search-box input, .filter-box select { padding: 12px 14px; font-size: 14px; }
+            .search-box { margin-bottom: 10px; }
+            .filter-box { margin-bottom: 10px; }
+            .event-count { text-align: right; margin-bottom: 0; }
+
+            .event-panel-overlay { align-items: center; padding: 24px; }
+            .event-panel {
+                max-width: 540px;
+                border-radius: 16px;
+                padding: 28px;
+                max-height: 84vh;
+            }
+            .event-content h2 { font-size: 23px; }
+
+            .ad-banner { font-size: 14px; padding: 12px 20px; }
+        }
+
+        /* Тёмная подложка под листом не должна перекрывать карточку события */
+        .event-panel-overlay { background: rgba(15, 23, 42, 0.5); }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+
+    <div class="topbar">
+        <div class="title-card">
+            <h1>Зимние мероприятия в Калининграде</h1>
+            <p>Находите интересные события, открывайте новые места и создавайте свою зимнюю историю</p>
+        </div>
+        <img src="logo_small.png" alt="Логотип проекта" class="site-logo" id="logoBtn" title="Сбросить фильтры">
+    </div>
+
+    <button class="fab" id="filterFab" type="button" aria-label="Поиск и фильтры">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="16.2" y1="16.2" x2="21" y2="21"></line>
+        </svg>
+        <span class="fab-badge" id="fabBadge"></span>
+    </button>
+
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+    <section class="filter-sheet" id="filterSheet" aria-hidden="true">
+        <div class="sheet-handle"></div>
+
+        <label class="sheet-label" for="searchInput">Поиск</label>
+        <div class="search-box">
+            <input type="search" id="searchInput" placeholder="Название или описание" autocomplete="off" enterkeyhint="search">
+        </div>
+
+        <label class="sheet-label" for="categorySelect">Категория</label>
+        <div class="filter-box">
+            <select id="categorySelect" aria-label="Категория мероприятий">
+                <option value="">Все категории</option>
+            </select>
+        </div>
+
+        <div id="event-count" class="event-count">Загружается...</div>
+
+        <button class="sheet-apply" id="applyFilters" type="button">Показать на карте</button>
+    </section>
+
+    <div id="eventPanel" class="event-panel-overlay">
+        <div class="event-panel" role="dialog" aria-modal="true">
+            <button class="close-btn" data-close="eventPanel" aria-label="Закрыть">&times;</button>
+            <div class="event-content">
+                <h2 id="eventTitle"></h2>
+                <span id="eventCategory" class="event-category"></span>
+                <div class="event-meta">
+                    <p id="eventDates"></p>
+                    <p id="eventTime"></p>
+                    <p id="eventCost"></p>
+                    <p id="eventAddress"></p>
+                </div>
+                <div id="eventDescription" class="event-description"></div>
+                <div class="event-actions">
+                    <a id="eventRoute" class="btn-route" href="#" target="_blank" rel="noopener noreferrer">Построить маршрут</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="ad-banner" id="adBanner"></div>
+
+    <script src="vendor/leaflet/leaflet.js"></script>
+    <script src="vendor/markercluster/leaflet.markercluster.js"></script>
+    <script src="data.js"></script>
+    <script>
+        const DATA = window.SITE_DATA || { events: [], categories: [], advertising: [] };
+        const events = DATA.events;
+        const categories = DATA.categories;
+
+        delete L.Icon.Default.prototype._getIconUrl;
+        L.Icon.Default.mergeOptions({
+            iconRetinaUrl: 'vendor/leaflet/images/marker-icon-2x.png',
+            iconUrl: 'vendor/leaflet/images/marker-icon.png',
+            shadowUrl: 'vendor/leaflet/images/marker-shadow.png'
+        });
+
+        // Ретина-режим: на телефонах берём тайлы на уровень детальнее и
+        // уменьшаем их — карта выглядит резко. Провайдеры отдают тайлы
+        // максимум до z18, поэтому зум ограничиваем на единицу ниже.
+        const forceRetina = location.search.indexOf('retina=1') !== -1;
+        const isRetina = forceRetina || (window.devicePixelRatio || 1) >= 1.5;
+        const MAX_DISPLAY_ZOOM = isRetina ? 17 : 18;
+
+        const map = L.map('map', {
+            zoomControl: false,
+            attributionControl: false,
+            tap: true,
+            maxZoom: MAX_DISPLAY_ZOOM
+        }).setView([54.7104, 20.5102], 12);
+
+        L.control.zoom({ position: 'bottomleft' }).addTo(map);
+
+        const TILE_PROVIDERS = [
+            { url: '/tiles/{z}/{x}/{y}.png' },
+            { url: 'https://tile.openstreetmap.de/{z}/{x}/{y}.png' },
+            { url: 'https://a.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png' },
+            { url: 'https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png' }
+        ];
+
+        const tileOptions = {
+            maxZoom: MAX_DISPLAY_ZOOM,
+            attribution: '&copy; OpenStreetMap',
+            keepBuffer: 1,
+            updateWhenZooming: false
+        };
+        if (isRetina) {
+            tileOptions.tileSize = 128;
+            tileOptions.zoomOffset = 1;
+        }
+
+        let providerIndex = 0;
+        let tileErrors = 0;
+        let tileLayer = null;
+
+        function addTiles() {
+            if (tileLayer) map.removeLayer(tileLayer);
+            tileLayer = L.tileLayer(TILE_PROVIDERS[providerIndex].url, tileOptions).addTo(map);
+            tileLayer.on('tileerror', function () {
+                tileErrors += 1;
+                if (tileErrors >= 6 && providerIndex < TILE_PROVIDERS.length - 1) {
+                    providerIndex += 1;
+                    tileErrors = 0;
+                    addTiles();
+                }
+            });
+        }
+
+        // Сайт работает и на сервере с прокси тайлов (/tiles/...), и на обычном
+        // хостинге без него. Проверяем один пробный тайл и выбираем источник.
+        async function pickTileProvider() {
+            if (location.protocol === 'file:') return 1;
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 3000);
+                const res = await fetch('/tiles/12/2281/1300.png', {
+                    signal: controller.signal,
+                    cache: 'no-store'
+                });
+                clearTimeout(timer);
+                if (res.ok && (res.headers.get('content-type') || '').indexOf('image') === 0) {
+                    return 0;
+                }
+            } catch (e) {
+                /* прокси нет — работаем напрямую */
+            }
+            return 1;
+        }
+
+        pickTileProvider().then(function (index) {
+            providerIndex = index;
+            addTiles();
+        });
+
+        const mascotIcon = L.icon({
+            iconUrl: 'marker-mascot.png',
+            iconRetinaUrl: 'marker-mascot.png',
+            iconSize: [46, 46],
+            iconAnchor: [23, 23],
+            popupAnchor: [0, -25],
+            tooltipAnchor: [0, -26]
+        });
+
+        // Кластеризация: при отдалении близкие маркеры собираются в кружок с числом
+        const clusters = (typeof L.markerClusterGroup === 'function')
+            ? L.markerClusterGroup({
+                maxClusterRadius: 70,
+                disableClusteringAtZoom: 15,
+                spiderfyOnMaxZoom: true,
+                showCoverageOnHover: false,
+                iconCreateFunction: function (cluster) {
+                    const count = cluster.getChildCount();
+                    const size = count < 10 ? 38 : count < 30 ? 44 : 50;
+                    return L.divIcon({
+                        html: '<div style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;' +
+                              'background:rgba(59,130,246,0.92);color:#fff;display:flex;align-items:center;' +
+                              'justify-content:center;font-weight:700;font-size:' + (count < 10 ? 15 : 14) + 'px;' +
+                              'border:3px solid #fff;box-shadow:0 3px 12px rgba(30,64,175,0.45);">' + count + '</div>',
+                        className: 'winter-cluster',
+                        iconSize: L.point(size, size)
+                    });
+                }
+            })
+            : L.layerGroup();
+        clusters.addTo(map);
+
+        /* ---------- фильтры ---------- */
+        const sheet = document.getElementById('filterSheet');
+        const backdrop = document.getElementById('sheetBackdrop');
+        const fab = document.getElementById('filterFab');
+        const badge = document.getElementById('fabBadge');
+        const searchInput = document.getElementById('searchInput');
+        const categorySelect = document.getElementById('categorySelect');
+
+        function openSheet() {
+            sheet.classList.add('open');
+            backdrop.classList.add('open');
+            sheet.setAttribute('aria-hidden', 'false');
+        }
+        function closeSheet() {
+            sheet.classList.remove('open');
+            backdrop.classList.remove('open');
+            sheet.setAttribute('aria-hidden', 'true');
+        }
+
+        fab.addEventListener('click', function () {
+            if (sheet.classList.contains('open')) closeSheet();
+            else openSheet();
+        });
+        backdrop.addEventListener('click', closeSheet);
+        document.getElementById('applyFilters').addEventListener('click', closeSheet);
+
+        categories.forEach(function (cat) {
+            const opt = document.createElement('option');
+            opt.value = cat.name;
+            opt.textContent = cat.display_name;
+            opt.style.color = cat.color;
+            categorySelect.appendChild(opt);
+        });
+
+        function getFilteredEvents() {
+            const search = searchInput.value.trim().toLowerCase();
+            const cat = categorySelect.value;
+            return events.filter(function (e) {
+                if (cat && e.category !== cat) return false;
+                if (search) {
+                    return (e.title || '').toLowerCase().indexOf(search) !== -1 ||
+                           (e.description || '').toLowerCase().indexOf(search) !== -1;
+                }
+                return true;
+            });
+        }
+
+        function renderMarkers(list) {
+            clusters.clearLayers();
+            const markers = [];
+            list.forEach(function (ev) {
+                const marker = L.marker([ev.latitude, ev.longitude], { icon: mascotIcon });
+                marker.bindTooltip(ev.title, { direction: 'top', offset: [0, -30] });
+                marker.on('click', function () { showEventPanel(ev); });
+                markers.push(marker);
+            });
+            clusters.addLayers(markers);
+        }
+
+        function isMobileLayout() {
+            return window.matchMedia('(max-width: 899px)').matches;
+        }
+
+        function refreshMap(fit) {
+            const list = getFilteredEvents();
+            renderMarkers(list);
+
+            const active = (searchInput.value.trim() !== '' || categorySelect.value !== '');
+            badge.textContent = list.length;
+            badge.classList.toggle('show', active);
+            fab.classList.toggle('has-filter', active);
+
+            document.getElementById('applyFilters').textContent = 'Показать: ' + list.length;
+            document.getElementById('event-count').textContent =
+                'Найдено: ' + list.length + ' из ' + events.length;
+
+            if (fit !== false && list.length > 0) {
+                const bounds = L.latLngBounds(list.map(function (e) { return [e.latitude, e.longitude]; }));
+                map.fitBounds(bounds.pad(0.35), {
+                    maxZoom: 15,
+                    paddingTopLeft: [10, isMobileLayout() ? 90 : 40],
+                    paddingBottomRight: [10, isMobileLayout() ? 90 : 40]
+                });
+            }
+            return list;
+        }
+
+        searchInput.addEventListener('input', function () { refreshMap(false); });
+        categorySelect.addEventListener('change', function () { refreshMap(true); });
+        document.getElementById('logoBtn').addEventListener('click', function () {
+            searchInput.value = '';
+            categorySelect.value = '';
+            refreshMap(true);
+        });
+
+        /* ---------- карточка события ---------- */
+        function formatDate(d) {
+            if (!d) return '';
+            const date = new Date(d);
+            if (isNaN(date.getTime())) return '';
+            return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+        }
+
+        function showEventPanel(ev) {
+            document.getElementById('eventPanel').classList.add('active');
+            document.getElementById('eventTitle').textContent = ev.title;
+
+            const cat = categories.filter(function (c) { return c.name === ev.category; })[0];
+            const catSpan = document.getElementById('eventCategory');
+            catSpan.textContent = (cat && cat.display_name) || ev.category;
+            catSpan.style.backgroundColor = (cat && cat.color) || '#3b82f6';
+
+            const dates = formatDate(ev.start_date) +
+                (ev.end_date ? ' — ' + formatDate(ev.end_date) : ' — по настоящее время');
+            document.getElementById('eventDates').innerHTML = '<strong>📅 Даты:</strong> ' + dates;
+
+            const timeText = ev.start_time
+                ? (ev.end_time ? ev.start_time + ' — ' + ev.end_time : ev.start_time)
+                : 'уточняется у организатора';
+            document.getElementById('eventTime').innerHTML = '<strong>🕐 Время:</strong> ' + timeText;
+
+            document.getElementById('eventCost').innerHTML = '<strong>💰 Стоимость:</strong> ' + (ev.cost || '—');
+            document.getElementById('eventAddress').innerHTML = '<strong>📍 Адрес:</strong> ' + (ev.address || '—');
+            document.getElementById('eventDescription').textContent = ev.description || '';
+
+            const route = document.getElementById('eventRoute');
+            route.href = 'https://yandex.ru/maps/?pt=' + ev.longitude + ',' + ev.latitude +
+                         '&z=16&l=map&text=' + encodeURIComponent(ev.address || ev.title);
+        }
+
+        function closeEventPanel() {
+            document.getElementById('eventPanel').classList.remove('active');
+        }
+
+        document.getElementById('eventPanel').addEventListener('click', function (e) {
+            if (e.target === this) closeEventPanel();
+        });
+        document.addEventListener('click', function (e) {
+            if (e.target.hasAttribute && e.target.hasAttribute('data-close')) closeEventPanel();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') { closeEventPanel(); closeSheet(); }
+        });
+
+        /* ---------- рекламная строка ---------- */
+        function showAdBanner(ad) {
+            const banner = document.getElementById('adBanner');
+            const linkUrl = (ad && ad.link_url) || 'https://kgd.neurojimmy.ru/';
+
+            const text = document.createElement('span');
+            text.textContent = 'Подготовлено клубом «Нейроджимми». Нейроджимми — твой проводник в мир ИИ и творчества. Первое занятие в подарок!';
+
+            const link = document.createElement('a');
+            link.href = linkUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = 'Узнать подробнее';
+
+            const credit = document.createElement('span');
+            credit.className = 'map-credit';
+            credit.textContent = '© OpenStreetMap';
+
+            const main = document.createElement('div');
+            main.className = 'ad-main';
+            main.appendChild(text);
+            main.appendChild(link);
+
+            banner.innerHTML = '';
+            banner.appendChild(main);
+            banner.appendChild(credit);
+            banner.classList.add('active');
+
+            requestAnimationFrame(function () {
+                document.documentElement.style.setProperty('--banner-h', banner.offsetHeight + 'px');
+            });
+        }
+
+        window.addEventListener('resize', function () {
+            const banner = document.getElementById('adBanner');
+            if (banner.classList.contains('active')) {
+                document.documentElement.style.setProperty('--banner-h', banner.offsetHeight + 'px');
+            }
+        });
+
+        refreshMap(true);
+        if (location.hash === '#filters') openSheet();
+        setTimeout(function () { showAdBanner(DATA.advertising && DATA.advertising[0]); }, 1200);
+    </script>
+</body>
+</html>
