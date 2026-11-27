@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#3b82f6">
-    <title>Р—РёРјРЅРёРµ РјРµСЂРѕРїСЂРёСЏС‚РёСЏ РІ РљР°Р»РёРЅРёРЅРіСЂР°РґРµ вЂ” РєР°СЂС‚Р°</title>
-    <meta name="description" content="РРЅС‚РµСЂР°РєС‚РёРІРЅР°СЏ РєР°СЂС‚Р° Р·РёРјРЅРёС… РјРµСЂРѕРїСЂРёСЏС‚РёР№ РљР°Р»РёРЅРёРЅРіСЂР°РґР°: СЏСЂРјР°СЂРєРё, РєР°С‚РєРё, СЌРєСЃРєСѓСЂСЃРёРё, РјРµСЃС‚Р° РґР»СЏ РґРµС‚РµР№. РќР°Р№РґРёС‚Рµ СЃРѕР±С‹С‚РёРµ СЂСЏРґРѕРј СЃ РІР°РјРё.">
-    <meta property="og:title" content="Р—РёРјРЅРёРµ РјРµСЂРѕРїСЂРёСЏС‚РёСЏ РІ РљР°Р»РёРЅРёРЅРіСЂР°РґРµ">
-    <meta property="og:description" content="РќР°С…РѕРґРёС‚Рµ РёРЅС‚РµСЂРµСЃРЅС‹Рµ СЃРѕР±С‹С‚РёСЏ, РѕС‚РєСЂС‹РІР°Р№С‚Рµ РЅРѕРІС‹Рµ РјРµСЃС‚Р° Рё СЃРѕР·РґР°РІР°Р№С‚Рµ СЃРІРѕСЋ Р·РёРјРЅСЋСЋ РёСЃС‚РѕСЂРёСЋ.">
+    <title>Зимние мероприятия в Калининграде — карта</title>
+    <meta name="description" content="Интерактивная карта зимних мероприятий Калининграда: ярмарки, катки, экскурсии, места для детей. Найдите событие рядом с вами.">
+    <meta property="og:title" content="Зимние мероприятия в Калининграде">
+    <meta property="og:description" content="Находите интересные события, открывайте новые места и создавайте свою зимнюю историю.">
     <meta property="og:type" content="website">
     <link rel="icon" href="logo_small.png" type="image/png">
     <link rel="preconnect" href="https://a.tile.openstreetmap.fr" crossorigin>
@@ -49,10 +49,10 @@
         #map { position: fixed; inset: 0; width: 100%; height: 100%; }
         .leaflet-container { font-family: inherit; }
 
-        /* Р—СѓРј РЅРµ РґРѕР»Р¶РµРЅ РїСЂСЏС‚Р°С‚СЊСЃСЏ Р·Р° СЂРµРєР»Р°РјРЅРѕР№ СЃС‚СЂРѕРєРѕР№ */
+        /* Зум не должен прятаться за рекламной строкой */
         .leaflet-bottom { bottom: calc(var(--banner-h) + 10px); }
 
-        /* ---------- Р’РµСЂС…РЅСЏСЏ РїР°РЅРµР»СЊ ---------- */
+        /* ---------- Верхняя панель ---------- */
         .topbar {
             position: fixed;
             top: calc(8px + env(safe-area-inset-top));
@@ -105,7 +105,7 @@
             cursor: pointer;
         }
 
-        /* ---------- РљРЅРѕРїРєР° С„РёР»СЊС‚СЂРѕРІ ---------- */
+        /* ---------- Кнопка фильтров ---------- */
         .fab {
             position: fixed;
             right: 14px;
@@ -144,7 +144,7 @@
         }
         .fab-badge.show { display: block; }
 
-        /* ---------- РџР°РЅРµР»СЊ РїРѕРёСЃРєР° (РЅРёР¶РЅРёР№ Р»РёСЃС‚ РЅР° С‚РµР»РµС„РѕРЅРµ) ---------- */
+        /* ---------- Панель поиска (нижний лист на телефоне) ---------- */
         .sheet-backdrop {
             position: fixed;
             inset: 0;
@@ -198,7 +198,7 @@
             border-radius: 12px;
             border: 1.5px solid #e2e8f0;
             background: #f8fafc;
-            font-size: 16px; /* 16px вЂ” С‡С‚РѕР±С‹ iOS РЅРµ Р·СѓРјРёР» РїСЂРё С„РѕРєСѓСЃРµ */
+            font-size: 16px; /* 16px — чтобы iOS не зумил при фокусе */
             color: var(--ink);
             outline: none;
             -webkit-appearance: none;
@@ -233,7 +233,7 @@
         }
         .sheet-apply:active { background: #2563eb; }
 
-        /* ---------- РљР°СЂС‚РѕС‡РєР° СЃРѕР±С‹С‚РёСЏ ---------- */
+        /* ---------- Карточка события ---------- */
         .event-panel-overlay {
             position: fixed;
             inset: 0;
@@ -302,7 +302,7 @@
         }
         .btn-route:active { background: #2563eb; }
 
-        /* ---------- Р РµРєР»Р°РјРЅР°СЏ СЃС‚СЂРѕРєР° ---------- */
+        /* ---------- Рекламная строка ---------- */
         .ad-banner {
             position: fixed;
             left: 0;
@@ -347,7 +347,7 @@
             margin-top: 3px;
         }
 
-        /* ---------- РџР»Р°РЅС€РµС‚ / РґРµСЃРєС‚РѕРї ---------- */
+        /* ---------- Планшет / десктоп ---------- */
         @media (min-width: 900px) {
             .topbar { top: 18px; left: 18px; right: 18px; }
             .title-card {
@@ -390,7 +390,7 @@
             .ad-banner { font-size: 14px; padding: 12px 20px; }
         }
 
-        /* РўС‘РјРЅР°СЏ РїРѕРґР»РѕР¶РєР° РїРѕРґ Р»РёСЃС‚РѕРј РЅРµ РґРѕР»Р¶РЅР° РїРµСЂРµРєСЂС‹РІР°С‚СЊ РєР°СЂС‚РѕС‡РєСѓ СЃРѕР±С‹С‚РёСЏ */
+        /* Тёмная подложка под листом не должна перекрывать карточку события */
         .event-panel-overlay { background: rgba(15, 23, 42, 0.5); }
     </style>
 </head>
@@ -399,13 +399,13 @@
 
     <div class="topbar">
         <div class="title-card">
-            <h1>Р—РёРјРЅРёРµ РјРµСЂРѕРїСЂРёСЏС‚РёСЏ РІ РљР°Р»РёРЅРёРЅРіСЂР°РґРµ</h1>
-            <p>РќР°С…РѕРґРёС‚Рµ РёРЅС‚РµСЂРµСЃРЅС‹Рµ СЃРѕР±С‹С‚РёСЏ, РѕС‚РєСЂС‹РІР°Р№С‚Рµ РЅРѕРІС‹Рµ РјРµСЃС‚Р° Рё СЃРѕР·РґР°РІР°Р№С‚Рµ СЃРІРѕСЋ Р·РёРјРЅСЋСЋ РёСЃС‚РѕСЂРёСЋ</p>
+            <h1>Зимние мероприятия в Калининграде</h1>
+            <p>Находите интересные события, открывайте новые места и создавайте свою зимнюю историю</p>
         </div>
-        <img src="logo_small.png" alt="Р›РѕРіРѕС‚РёРї РїСЂРѕРµРєС‚Р°" class="site-logo" id="logoBtn" title="РЎР±СЂРѕСЃРёС‚СЊ С„РёР»СЊС‚СЂС‹">
+        <img src="logo_small.png" alt="Логотип проекта" class="site-logo" id="logoBtn" title="Сбросить фильтры">
     </div>
 
-    <button class="fab" id="filterFab" type="button" aria-label="РџРѕРёСЃРє Рё С„РёР»СЊС‚СЂС‹">
+    <button class="fab" id="filterFab" type="button" aria-label="Поиск и фильтры">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <circle cx="11" cy="11" r="7"></circle>
             <line x1="16.2" y1="16.2" x2="21" y2="21"></line>
@@ -418,26 +418,26 @@
     <section class="filter-sheet" id="filterSheet" aria-hidden="true">
         <div class="sheet-handle"></div>
 
-        <label class="sheet-label" for="searchInput">РџРѕРёСЃРє</label>
+        <label class="sheet-label" for="searchInput">Поиск</label>
         <div class="search-box">
-            <input type="search" id="searchInput" placeholder="РќР°Р·РІР°РЅРёРµ РёР»Рё РѕРїРёСЃР°РЅРёРµ" autocomplete="off" enterkeyhint="search">
+            <input type="search" id="searchInput" placeholder="Название или описание" autocomplete="off" enterkeyhint="search">
         </div>
 
-        <label class="sheet-label" for="categorySelect">РљР°С‚РµРіРѕСЂРёСЏ</label>
+        <label class="sheet-label" for="categorySelect">Категория</label>
         <div class="filter-box">
-            <select id="categorySelect" aria-label="РљР°С‚РµРіРѕСЂРёСЏ РјРµСЂРѕРїСЂРёСЏС‚РёР№">
-                <option value="">Р’СЃРµ РєР°С‚РµРіРѕСЂРёРё</option>
+            <select id="categorySelect" aria-label="Категория мероприятий">
+                <option value="">Все категории</option>
             </select>
         </div>
 
-        <div id="event-count" class="event-count">Р—Р°РіСЂСѓР¶Р°РµС‚СЃСЏ...</div>
+        <div id="event-count" class="event-count">Загружается...</div>
 
-        <button class="sheet-apply" id="applyFilters" type="button">РџРѕРєР°Р·Р°С‚СЊ РЅР° РєР°СЂС‚Рµ</button>
+        <button class="sheet-apply" id="applyFilters" type="button">Показать на карте</button>
     </section>
 
     <div id="eventPanel" class="event-panel-overlay">
         <div class="event-panel" role="dialog" aria-modal="true">
-            <button class="close-btn" data-close="eventPanel" aria-label="Р—Р°РєСЂС‹С‚СЊ">&times;</button>
+            <button class="close-btn" data-close="eventPanel" aria-label="Закрыть">&times;</button>
             <div class="event-content">
                 <h2 id="eventTitle"></h2>
                 <span id="eventCategory" class="event-category"></span>
@@ -449,7 +449,7 @@
                 </div>
                 <div id="eventDescription" class="event-description"></div>
                 <div class="event-actions">
-                    <a id="eventRoute" class="btn-route" href="#" target="_blank" rel="noopener noreferrer">РџРѕСЃС‚СЂРѕРёС‚СЊ РјР°СЂС€СЂСѓС‚</a>
+                    <a id="eventRoute" class="btn-route" href="#" target="_blank" rel="noopener noreferrer">Построить маршрут</a>
                 </div>
             </div>
         </div>
@@ -472,9 +472,9 @@
             shadowUrl: 'vendor/leaflet/images/marker-shadow.png'
         });
 
-        // Р РµС‚РёРЅР°-СЂРµР¶РёРј: РЅР° С‚РµР»РµС„РѕРЅР°С… Р±РµСЂС‘Рј С‚Р°Р№Р»С‹ РЅР° СѓСЂРѕРІРµРЅСЊ РґРµС‚Р°Р»СЊРЅРµРµ Рё
-        // СѓРјРµРЅСЊС€Р°РµРј РёС… вЂ” РєР°СЂС‚Р° РІС‹РіР»СЏРґРёС‚ СЂРµР·РєРѕ. РџСЂРѕРІР°Р№РґРµСЂС‹ РѕС‚РґР°СЋС‚ С‚Р°Р№Р»С‹
-        // РјР°РєСЃРёРјСѓРј РґРѕ z18, РїРѕСЌС‚РѕРјСѓ Р·СѓРј РѕРіСЂР°РЅРёС‡РёРІР°РµРј РЅР° РµРґРёРЅРёС†Сѓ РЅРёР¶Рµ.
+        // Ретина-режим: на телефонах берём тайлы на уровень детальнее и
+        // уменьшаем их — карта выглядит резко. Провайдеры отдают тайлы
+        // максимум до z18, поэтому зум ограничиваем на единицу ниже.
         const forceRetina = location.search.indexOf('retina=1') !== -1;
         const isRetina = forceRetina || (window.devicePixelRatio || 1) >= 1.5;
         const MAX_DISPLAY_ZOOM = isRetina ? 17 : 18;
@@ -511,7 +511,7 @@
         let tileErrors = 0;
         let tileLayer = null;
 
-        // РџРѕРґСЃС‚Р°РІР»СЏРµС‚ РєРѕРѕСЂРґРёРЅР°С‚С‹ РІ С€Р°Р±Р»РѕРЅ URL С‚Р°Р№Р»Р°
+        // Подставляет координаты в шаблон URL тайла
         function tileUrl(template, coords, provider) {
             const z = coords.z + (tileOptions.zoomOffset || 0);
             const subs = (provider && provider.subdomains) || '';
@@ -533,9 +533,9 @@
             tileLayer = L.tileLayer(provider.url, options);
             tileLayer.addTo(map);
 
-            // Р•СЃР»Рё С‚Р°Р№Р» РЅРµ Р·Р°РіСЂСѓР·РёР»СЃСЏ вЂ” РїСЂРѕР±СѓРµРј СЃР»РµРґСѓСЋС‰РёР№ СЃРµСЂРІРµСЂ РґР»СЏ СЌС‚РѕРіРѕ Р¶Рµ
-            // С‚Р°Р№Р»Р°. РўР°Рє РєР°СЂС‚Р° РЅРµ РѕСЃС‚Р°РІР»СЏРµС‚ В«РґС‹СЂВ», РґР°Р¶Рµ РµСЃР»Рё РѕРґРёРЅ РёСЃС‚РѕС‡РЅРёРє
-            // С‚РѕСЂРјРѕР·РёС‚ РёР»Рё Р±Р»РѕРєРёСЂСѓРµС‚СЃСЏ.
+            // Если тайл не загрузился — пробуем следующий сервер для этого же
+            // тайла. Так карта не оставляет «дыр», даже если один источник
+            // тормозит или блокируется.
             tileLayer.on('tileerror', function (e) {
                 tileErrors += 1;
                 const img = e.tile;
@@ -550,10 +550,10 @@
             });
         }
 
-        // РЎР°Р№С‚ СЂР°Р±РѕС‚Р°РµС‚ Рё РЅР° СЃРµСЂРІРµСЂРµ СЃ РїСЂРѕРєСЃРё С‚Р°Р№Р»РѕРІ (/tiles/...), Рё РЅР° РѕР±С‹С‡РЅРѕРј
-        // С…РѕСЃС‚РёРЅРіРµ Р±РµР· РЅРµРіРѕ. РџСЂРѕРІРµСЂСЏРµРј РѕРґРёРЅ РїСЂРѕР±РЅС‹Р№ С‚Р°Р№Р» Рё РІС‹Р±РёСЂР°РµРј РёСЃС‚РѕС‡РЅРёРє.
+        // Сайт работает и на сервере с прокси тайлов (/tiles/...), и на обычном
+        // хостинге без него. Проверяем один пробный тайл и выбираем источник.
         async function pickTileProvider() {
-            // РќР° СЃС‚Р°С‚РёС‡РµСЃРєРѕРј С…РѕСЃС‚РёРЅРіРµ РїСЂРѕРєСЃРё РЅРµС‚ вЂ” СЃСЂР°Р·Сѓ Р±РµСЂС‘Рј РїРµСЂРІС‹Р№ РІРЅРµС€РЅРёР№ РёСЃС‚РѕС‡РЅРёРє
+            // На статическом хостинге прокси нет — сразу берём первый внешний источник
             if (!TILE_PROVIDERS[0] || TILE_PROVIDERS[0].url.indexOf('/tiles/') !== 0) return 0;
             if (location.protocol === 'file:') return 1;
             try {
@@ -568,7 +568,7 @@
                     return 0;
                 }
             } catch (e) {
-                /* РїСЂРѕРєСЃРё РЅРµС‚ вЂ” СЂР°Р±РѕС‚Р°РµРј РЅР°РїСЂСЏРјСѓСЋ */
+                /* прокси нет — работаем напрямую */
             }
             return 1;
         }
@@ -587,7 +587,7 @@
             tooltipAnchor: [0, -26]
         });
 
-        // РљР»Р°СЃС‚РµСЂРёР·Р°С†РёСЏ: РїСЂРё РѕС‚РґР°Р»РµРЅРёРё Р±Р»РёР·РєРёРµ РјР°СЂРєРµСЂС‹ СЃРѕР±РёСЂР°СЋС‚СЃСЏ РІ РєСЂСѓР¶РѕРє СЃ С‡РёСЃР»РѕРј
+        // Кластеризация: при отдалении близкие маркеры собираются в кружок с числом
         const clusters = (typeof L.markerClusterGroup === 'function')
             ? L.markerClusterGroup({
                 maxClusterRadius: 60,
@@ -610,7 +610,7 @@
             : L.layerGroup();
         clusters.addTo(map);
 
-        /* ---------- С„РёР»СЊС‚СЂС‹ ---------- */
+        /* ---------- фильтры ---------- */
         const sheet = document.getElementById('filterSheet');
         const backdrop = document.getElementById('sheetBackdrop');
         const fab = document.getElementById('filterFab');
@@ -682,12 +682,12 @@
             badge.classList.toggle('show', active);
             fab.classList.toggle('has-filter', active);
 
-            document.getElementById('applyFilters').textContent = 'РџРѕРєР°Р·Р°С‚СЊ: ' + list.length;
+            document.getElementById('applyFilters').textContent = 'Показать: ' + list.length;
             document.getElementById('event-count').textContent =
-                'РќР°Р№РґРµРЅРѕ: ' + list.length + ' РёР· ' + events.length;
+                'Найдено: ' + list.length + ' из ' + events.length;
 
-            // РџРѕРґСЃС‚СЂР°РёРІР°РµРј РјР°СЃС€С‚Р°Р± С‚РѕР»СЊРєРѕ РєРѕРіРґР° РїРѕР»СЊР·РѕРІР°С‚РµР»СЊ СЃР°Рј РІС‹Р±СЂР°Р» С„РёР»СЊС‚СЂ,
-            // Р° РЅРµ РїСЂРё РѕС‚РєСЂС‹С‚РёРё вЂ” РёРЅР°С‡Рµ РєР°СЂС‚Р° РѕС‚СЉРµР·Р¶Р°РµС‚ Рё РёРєРѕРЅРєРё РїСЂСЏС‡СѓС‚СЃСЏ РІ РєР»Р°СЃС‚РµСЂ
+            // Подстраиваем масштаб только когда пользователь сам выбрал фильтр,
+            // а не при открытии — иначе карта отъезжает и иконки прячутся в кластер
             if (fit === true && list.length > 0) {
                 const bounds = L.latLngBounds(list.map(function (e) { return [e.latitude, e.longitude]; }));
                 map.fitBounds(bounds.pad(0.35), {
@@ -707,7 +707,7 @@
             refreshMap(true);
         });
 
-        /* ---------- РєР°СЂС‚РѕС‡РєР° СЃРѕР±С‹С‚РёСЏ ---------- */
+        /* ---------- карточка события ---------- */
         function formatDate(d) {
             if (!d) return '';
             const date = new Date(d);
@@ -725,16 +725,16 @@
             catSpan.style.backgroundColor = (cat && cat.color) || '#3b82f6';
 
             const dates = formatDate(ev.start_date) +
-                (ev.end_date ? ' вЂ” ' + formatDate(ev.end_date) : ' вЂ” РїРѕ РЅР°СЃС‚РѕСЏС‰РµРµ РІСЂРµРјСЏ');
-            document.getElementById('eventDates').innerHTML = '<strong>рџ“… Р”Р°С‚С‹:</strong> ' + dates;
+                (ev.end_date ? ' — ' + formatDate(ev.end_date) : ' — по настоящее время');
+            document.getElementById('eventDates').innerHTML = '<strong>📅 Даты:</strong> ' + dates;
 
             const timeText = ev.start_time
-                ? (ev.end_time ? ev.start_time + ' вЂ” ' + ev.end_time : ev.start_time)
-                : 'СѓС‚РѕС‡РЅСЏРµС‚СЃСЏ Сѓ РѕСЂРіР°РЅРёР·Р°С‚РѕСЂР°';
-            document.getElementById('eventTime').innerHTML = '<strong>рџ•ђ Р’СЂРµРјСЏ:</strong> ' + timeText;
+                ? (ev.end_time ? ev.start_time + ' — ' + ev.end_time : ev.start_time)
+                : 'уточняется у организатора';
+            document.getElementById('eventTime').innerHTML = '<strong>🕐 Время:</strong> ' + timeText;
 
-            document.getElementById('eventCost').innerHTML = '<strong>рџ’° РЎС‚РѕРёРјРѕСЃС‚СЊ:</strong> ' + (ev.cost || 'вЂ”');
-            document.getElementById('eventAddress').innerHTML = '<strong>рџ“Ќ РђРґСЂРµСЃ:</strong> ' + (ev.address || 'вЂ”');
+            document.getElementById('eventCost').innerHTML = '<strong>💰 Стоимость:</strong> ' + (ev.cost || '—');
+            document.getElementById('eventAddress').innerHTML = '<strong>📍 Адрес:</strong> ' + (ev.address || '—');
             document.getElementById('eventDescription').textContent = ev.description || '';
 
             const route = document.getElementById('eventRoute');
@@ -756,23 +756,23 @@
             if (e.key === 'Escape') { closeEventPanel(); closeSheet(); }
         });
 
-        /* ---------- СЂРµРєР»Р°РјРЅР°СЏ СЃС‚СЂРѕРєР° ---------- */
+        /* ---------- рекламная строка ---------- */
         function showAdBanner(ad) {
             const banner = document.getElementById('adBanner');
             const linkUrl = (ad && ad.link_url) || 'https://kgd.neurojimmy.ru/';
 
             const text = document.createElement('span');
-            text.textContent = 'РџРѕРґРіРѕС‚РѕРІР»РµРЅРѕ РєР»СѓР±РѕРј В«РќРµР№СЂРѕРґР¶РёРјРјРёВ». РќРµР№СЂРѕРґР¶РёРјРјРё вЂ” С‚РІРѕР№ РїСЂРѕРІРѕРґРЅРёРє РІ РјРёСЂ РР Рё С‚РІРѕСЂС‡РµСЃС‚РІР°. РџРµСЂРІРѕРµ Р·Р°РЅСЏС‚РёРµ РІ РїРѕРґР°СЂРѕРє!';
+            text.textContent = 'Подготовлено клубом «Нейроджимми». Нейроджимми — твой проводник в мир ИИ и творчества. Первое занятие в подарок!';
 
             const link = document.createElement('a');
             link.href = linkUrl;
             link.target = '_blank';
             link.rel = 'noopener noreferrer';
-            link.textContent = 'РЈР·РЅР°С‚СЊ РїРѕРґСЂРѕР±РЅРµРµ';
+            link.textContent = 'Узнать подробнее';
 
             const credit = document.createElement('span');
             credit.className = 'map-credit';
-            credit.textContent = 'В© OpenStreetMap';
+            credit.textContent = '© OpenStreetMap';
 
             const main = document.createElement('div');
             main.className = 'ad-main';
