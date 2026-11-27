@@ -1,5 +1,5 @@
 window.SITE_DATA = {
-  "generated_at": "2026-11-27T19:00:32.199Z",
+  "generated_at": "2026-11-27T19:04:10.210Z",
   "events": [
     {
       "id": 3,
