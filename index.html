@@ -10,6 +10,10 @@
     <meta property="og:description" content="Находите интересные события, открывайте новые места и создавайте свою зимнюю историю.">
     <meta property="og:type" content="website">
     <link rel="icon" href="logo_small.png" type="image/png">
+    <link rel="preconnect" href="https://tile.openstreetmap.de" crossorigin>
+    <link rel="dns-prefetch" href="https://tile.openstreetmap.de">
+    <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
+    <link rel="dns-prefetch" href="https://server.arcgisonline.com">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
     <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css" />
     <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.Default.css" />
@@ -481,7 +485,7 @@
         L.control.zoom({ position: 'bottomleft' }).addTo(map);
 
         const TILE_PROVIDERS = [
-            { url: '/tiles/{z}/{x}/{y}.png' },
+
             { url: 'https://tile.openstreetmap.de/{z}/{x}/{y}.png' },
             { url: 'https://a.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png' },
             { url: 'https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png' },
@@ -492,6 +496,7 @@
             maxZoom: MAX_DISPLAY_ZOOM,
             attribution: '&copy; OpenStreetMap',
             keepBuffer: 1,
+            updateWhenIdle: true,
             updateWhenZooming: false
         };
         if (isRetina) {
@@ -538,6 +543,8 @@
         // Сайт работает и на сервере с прокси тайлов (/tiles/...), и на обычном
         // хостинге без него. Проверяем один пробный тайл и выбираем источник.
         async function pickTileProvider() {
+            // На статическом хостинге прокси нет — сразу берём первый внешний источник
+            if (!TILE_PROVIDERS[0] || TILE_PROVIDERS[0].url.indexOf('/tiles/') !== 0) return 0;
             if (location.protocol === 'file:') return 1;
             try {
                 const controller = new AbortController();
