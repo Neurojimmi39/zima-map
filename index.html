@@ -10,8 +10,12 @@
     <meta property="og:description" content="Находите интересные события, открывайте новые места и создавайте свою зимнюю историю.">
     <meta property="og:type" content="website">
     <link rel="icon" href="logo_small.png" type="image/png">
-    <link rel="preconnect" href="https://tile.openstreetmap.de" crossorigin>
-    <link rel="dns-prefetch" href="https://tile.openstreetmap.de">
+    <link rel="preconnect" href="https://a.tile.openstreetmap.fr" crossorigin>
+    <link rel="preconnect" href="https://b.tile.openstreetmap.fr" crossorigin>
+    <link rel="preconnect" href="https://c.tile.openstreetmap.fr" crossorigin>
+    <link rel="dns-prefetch" href="https://a.tile.openstreetmap.fr">
+    <link rel="dns-prefetch" href="https://b.tile.openstreetmap.fr">
+    <link rel="dns-prefetch" href="https://c.tile.openstreetmap.fr">
     <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
     <link rel="dns-prefetch" href="https://server.arcgisonline.com">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
@@ -485,10 +489,9 @@
         L.control.zoom({ position: 'bottomleft' }).addTo(map);
 
         const TILE_PROVIDERS = [
-
+            { url: 'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', subdomains: 'abc' },
+            { url: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', subdomains: 'abc' },
             { url: 'https://tile.openstreetmap.de/{z}/{x}/{y}.png' },
-            { url: 'https://a.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png' },
-            { url: 'https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png' },
             { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}' }
         ];
 
@@ -509,9 +512,12 @@
         let tileLayer = null;
 
         // Подставляет координаты в шаблон URL тайла
-        function tileUrl(template, coords) {
+        function tileUrl(template, coords, provider) {
             const z = coords.z + (tileOptions.zoomOffset || 0);
+            const subs = (provider && provider.subdomains) || '';
+            const s = subs ? subs[(coords.x + coords.y) % subs.length] : 'a';
             return template
+                .replace('{s}', s)
                 .replace('{z}', z)
                 .replace('{x}', coords.x)
                 .replace('{y}', coords.y);
@@ -520,7 +526,11 @@
         function addTiles() {
             if (tileLayer) map.removeLayer(tileLayer);
 
-            tileLayer = L.tileLayer(TILE_PROVIDERS[providerIndex].url, tileOptions);
+            const provider = TILE_PROVIDERS[providerIndex];
+            const options = Object.assign({}, tileOptions);
+            if (provider.subdomains) options.subdomains = provider.subdomains;
+
+            tileLayer = L.tileLayer(provider.url, options);
             tileLayer.addTo(map);
 
             // Если тайл не загрузился — пробуем следующий сервер для этого же
@@ -535,7 +545,7 @@
                 const next = used + 1;
                 if (next < TILE_PROVIDERS.length) {
                     img.dataset.provider = String(next);
-                    img.src = tileUrl(TILE_PROVIDERS[next].url, e.coords);
+                    img.src = tileUrl(TILE_PROVIDERS[next].url, e.coords, TILE_PROVIDERS[next]);
                 }
             });
         }
